@@ -1,9 +1,10 @@
 #ifndef GAMESCENE_H
 #define GAMESCENE_H
 
-#include "raylib.h"
 #include "UI/buttons.h"
 #include "constants.h"
+#include "engine/spriteRenderer.h"
+#include "engine/VFX.h"
 
 typedef struct
 {

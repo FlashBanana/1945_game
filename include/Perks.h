@@ -1,9 +1,11 @@
 #ifndef PERKS_H
 #define PERKS_H
 
-#include "raylib.h"
 #include "constants.h"
 #include <stdlib.h>
+#include "engine/spriteRenderer.h"
+#include "engine/VFX.h"
+
 typedef enum
 {
     LIFE,

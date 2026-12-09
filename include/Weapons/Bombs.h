@@ -1,9 +1,9 @@
 #ifndef BOMBS_H
 #define BOMBS_H
 
-#include "raylib.h"
 #include "stdlib.h"
 #include "constants.h"
+#include "engine/spriteRenderer.h"
 
 typedef struct
 {

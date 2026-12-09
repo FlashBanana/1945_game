@@ -1,7 +1,7 @@
 #ifndef MAP_H
 #define MAP_H
 
-#include "raylib.h"
+#include "engine/spriteRenderer.h"
 #include "stdlib.h"
 
 typedef struct

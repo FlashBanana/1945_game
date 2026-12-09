@@ -1,10 +1,9 @@
 #ifndef PAUSEMENU_H
 #define PAUSEMENU_H
 
-#include "raylib.h"
 #include "UI/buttons.h"
 #include "constants.h"
-
+#include "engine/spriteRenderer.h"
 
 typedef struct
 {

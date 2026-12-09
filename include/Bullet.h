@@ -1,9 +1,9 @@
 #ifndef BULLET_H
 #define BULLET_H
 
-#include "raylib.h"
 #include "stdlib.h"
 #include "constants.h"
+#include "engine/spriteRenderer.h"
 
 typedef struct
 {

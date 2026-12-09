@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include "time.h"
 #include "Perks.h"
+#include "VFX.h"
 
 typedef struct
 {
@@ -22,7 +23,7 @@ typedef struct
     Texture2D atlas;
 }Game;
 
-explosionSprite* initialize_explosions(sprite proj_explosions[],int projCount,sprite planeExplosion, int planeExplAnimFrames);
+
 
 void initializeGame(Game* game,Texture2D atlas);
 

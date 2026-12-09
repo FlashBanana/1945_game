@@ -1,9 +1,9 @@
 #ifndef BUTTONS_H
 #define BUTTONS_H
 
-#include "raylib.h"
 #include "constants.h"
 #include <stdlib.h>
+#include "engine/spriteRenderer.h"
 
 typedef struct button_UI button_UI;
 

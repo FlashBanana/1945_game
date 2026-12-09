@@ -4,6 +4,7 @@
 #include "Bullet.h"
 #include "constants.h"
 #include "Bombs.h"
+#include "engine/spriteRenderer.h"
 
 
 typedef struct

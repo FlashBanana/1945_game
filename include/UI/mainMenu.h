@@ -1,9 +1,9 @@
 #ifndef MAINMENU_H
 #define MAINMENU_H
 
-#include "raylib.h"
 #include "constants.h"
 #include "buttons.h"
+#include "engine/spriteRenderer.h"
 
 typedef struct
 {

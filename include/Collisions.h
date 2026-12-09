@@ -1,13 +1,13 @@
 #ifndef COLLISIONS_H
 #define COLLISIONS_H
 
-#include "raylib.h"
 #include "Bullet.h"
 #include "Enemies.h"
 #include "Player.h"
 #include "Perks.h"
 #include <string.h>
 #include "engine/Utility.h"
+#include "engine/VFX.h"
 
 Rectangle getEnemyCollision(base_enemy* enemy);
 

@@ -1,12 +1,13 @@
 #ifndef ENEMIES_H
 #define ENEMIES_H
 
-#include "raylib.h"
 #include "stdlib.h"
 #include "Bullet.h"
 #include "Perks.h"
 #include "constants.h"
 #include "engine/Utility.h"
+#include "engine/spriteRenderer.h"
+
 typedef struct
 {
     int active;

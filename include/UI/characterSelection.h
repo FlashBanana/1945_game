@@ -1,7 +1,7 @@
 #ifndef CHARACTERSELECTION_H
 #define CHARACTERSELECTION_H
 
-#include "raylib.h"
+#include "engine/spriteRenderer.h"
 #include "UI/buttons.h"
 #include "constants.h"
 

@@ -29,13 +29,13 @@ void initializeGame(Game* game,Texture2D atlas)
     screenScale.y = (float)screenHeight / 480.0f;
     Texture2D atlasTXT = atlas;
     Sound bulletSounds[2] = {
-        LoadSound("bin/resources/SFX/bullet_1.mp3"),
-        LoadSound("bin/resources/SFX/bullet_2.mp3")
+        LoadSound("resources/SFX/bullet_1.mp3"),
+        LoadSound("resources/SFX/bullet_2.mp3")
     };
 
-    Sound planeSound = LoadSound("bin/resources/SFX/PlaneSound.mp3");
-    Sound planeSound2 = LoadSound("bin/resources/SFX/PlaneSound2.mp3");
-    Sound bombSound = LoadSound("bin/resources/SFX/bomb.mp3");
+    Sound planeSound = LoadSound("resources/SFX/PlaneSound.mp3");
+    Sound planeSound2 = LoadSound("resources/SFX/PlaneSound2.mp3");
+    Sound bombSound = LoadSound("resources/SFX/bomb.mp3");
 
     sprite arrowSprite = {{0,0}, {568,384,8,23}};
 
@@ -400,33 +400,4 @@ void initializeGame(Game* game,Texture2D atlas)
     game->userInterface = userInterface;
     game->perks = perks;
     game->atlas = atlas;
-}
-
-explosionSprite* initialize_explosions(sprite proj_explosions[],int projCount,sprite planeExplosion,int planeExplAnimFrames)
-{
-    if (proj_explosions == NULL || projCount <= 0) return NULL;
-
-    explosionSprite* explosions = calloc(1, sizeof(*explosions));
-    if (explosions == NULL) return NULL;
-
-    explosions->maxSprites = projCount;
-    explosions->projExplosions = calloc((size_t)projCount, sizeof(*explosions->projExplosions));
-    explosions->planeExplosion = calloc(1, sizeof(*explosions->planeExplosion));
-    explosions->planeExplAnimFrames = planeExplAnimFrames;
-
-    if (explosions->projExplosions == NULL || explosions->planeExplosion == NULL)
-    {
-        free(explosions->projExplosions);
-        free(explosions->planeExplosion);
-        free(explosions);
-        return NULL;
-    }
-
-    for (int i = 0; i < projCount; i++)
-    {
-        explosions->projExplosions[i] = proj_explosions[i];
-    }
-    *explosions->planeExplosion = planeExplosion;
-
-    return explosions;
 }

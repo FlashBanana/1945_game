@@ -1,7 +1,7 @@
 #ifndef GAMEOVER_H
 #define GAMEOVER_H
 
-#include "raylib.h"
+#include "engine/spriteRenderer.h"
 #include "UI/buttons.h"
 #include "constants.h"
 
