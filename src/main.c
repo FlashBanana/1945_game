@@ -11,7 +11,7 @@ srand(time(NULL));
 //--------------------------------------------------------------------------------------
 
 
-InitWindow(screenWidth, screenHeight, "raylib [textures] example - sprite animation");
+InitWindow(screenWidth, screenHeight, "1945 - Arcade Shooter");
 InitAudioDevice();
 const char* appDir = GetApplicationDirectory();
 
