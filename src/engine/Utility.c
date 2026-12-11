@@ -17,17 +17,16 @@ float decimal_random(int min, int max)
     }
     float result = ((float)rand()/(float)(RAND_MAX)) * max;
     result += min;
-    printf("%f\n", result);
     return result;
 }
 
-void clampfloat(float* value, float min, float max)
+void clamp_float(float* value, float min, float max)
 {
     if(*value < min) *value = min;
     if(*value > max) *value = max;
 }
 
-void clampInt(int* value, int min, int max)
+void clamp_int(int* value, int min, int max)
 {
     if(*value < min) *value = min;
     if(*value > max) *value = max;

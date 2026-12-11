@@ -13,8 +13,8 @@ pauseMenu initialize_pause_menu(Texture2D atlas, Rectangle pauseMenuSize, Rectan
 
     for(int i = 0; i < maxButtons; i++)
     {
-        buttons[i].button.scaledRect = getScaledRect(buttons[i].button.sprite,0);
-        updateScaledSpritePos(&buttons[i].button,buttons[i].button.pos);
+        buttons[i].button.scaledRect = get_scaled_rect(buttons[i].button.sprite,0);
+        update_scaled_sprite_pos(&buttons[i].button,buttons[i].button.pos);
         pauseMenu.pauseMenuButtons[i] = buttons[i];
     }
     return pauseMenu;
@@ -34,6 +34,6 @@ void update_pause_menu(pauseMenu* pauseSCN)
 {
     for(int i = 0; i < pauseSCN->maxButtons; i++)
     {
-        checkButton(&pauseSCN->arrowSprite,&pauseSCN->pauseMenuButtons[i]);
+        check_button(&pauseSCN->arrowSprite,&pauseSCN->pauseMenuButtons[i]);
     }
 }

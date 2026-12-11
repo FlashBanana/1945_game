@@ -10,7 +10,7 @@ typedef struct
 
 
 float decimal_random(int min, int max);
-void clampfloat(float* value, float min, float max);
-void clampInt(int* value, int min, int max);
+void clamp_float(float* value, float min, float max);
+void clamp_int(int* value, int min, int max);
 
 #endif

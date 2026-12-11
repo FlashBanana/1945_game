@@ -1,0 +1,4 @@
+C:/GitHub/1945/1945_game/build-tests/CMakeFiles/1945.dir
+C:/GitHub/1945/1945_game/build-tests/CMakeFiles/run_tests.dir
+C:/GitHub/1945/1945_game/build-tests/CMakeFiles/ALL_BUILD.dir
+C:/GitHub/1945/1945_game/build-tests/CMakeFiles/ZERO_CHECK.dir

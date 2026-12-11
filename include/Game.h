@@ -1,31 +1,39 @@
 #ifndef GAME_H
 #define GAME_H
 #include "raylib.h"
-#include "constants.h"
-#include "Bullet.h"
-#include "Player.h"
-#include "Enemies.h"
+#include "globals.h"
+#include "Weapons/Bullet.h"
+#include "entities/Player.h"
+#include "entities/Enemies.h"
+#include "base_boss.h"
 #include "Map.h"
-#include "UI.h"
+#include "UI/UI.h"
 #include <stdlib.h>
 #include "time.h"
 #include "Perks.h"
 #include "VFX.h"
 
+extern Timer bossSpawnTimer;
+
 typedef struct
-{
-    
-    player Player;
+{   
+    Player Player;
     EnemyPool enemyPool;
     UI userInterface;
     MapPool map;
-    perkPool perks;
+    PerkPool perks;
     Texture2D atlas;
+    Boss boss;
 }Game;
 
 
 
-void initializeGame(Game* game,Texture2D atlas);
+void initialize_game(Game* game,Texture2D atlas);
 
+void free_game(Game* game);
+
+void restart_game(button_UI* button);
+
+void close_game(button_UI* button);
 
 #endif

@@ -2,7 +2,7 @@
 #define BOMBS_H
 
 #include "stdlib.h"
-#include "constants.h"
+#include "globals.h"
 #include "engine/spriteRenderer.h"
 
 typedef struct
@@ -27,7 +27,7 @@ typedef struct
 BombPool instantiate_bomb_pool(int maxBullets, double bullet_speed, float damage, Vector2 position, Texture2D atlas, sprite sprite_size, Vector2 direction, Sound bombSound);
 void draw_bomb(BombPool* bullet);
 void update_bomb(BombPool* bullet);
-void spawn_bomb(BombPool* pool, Vector2 pos, Vector2 direction);
-int IsBombInScreen(Bomb bomb);
-
+void spawn_bomb(BombPool* pool, Vector2 pos, Vector2 direction, int isPlayer);
+int is_bomb_in_screen(Bomb bomb);
+void free_bomb_pool(BombPool* pool);
 #endif

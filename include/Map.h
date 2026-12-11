@@ -7,24 +7,25 @@
 typedef struct
 {
     Texture2D sprite;
-    Rectangle sprite_size;
+    Rectangle spriteSize;
     Vector2 position;
     int active;
 }MapTile;
 
 typedef struct
 {
-    int bg_width;
-    int bg_height;
-    int island_map_width;
-    int island_map_height;
-    int island_counts;
+    int bgWidth;
+    int bgHeight;
+    int islandMapWidth;
+    int islandMapHeight;
+    int islandCounts;
     MapTile* tile;
     MapTile* islandTile;
-    Rectangle* island_sprites;
+    Rectangle* islandSprites;
 }MapPool;
 
-MapPool initialize_map(int width, int height, Texture2D sprite, Rectangle sprites_positions[],int island_sprites_count,Vector2 position);
+MapPool initialize_map(int width, int height, Texture2D sprite, Rectangle spritesPositions[],int islandSpritesCount,Vector2 position);
 void draw_map(MapPool* map);
 void update_map(MapPool* map);
+void free_map(MapPool* map);
 #endif

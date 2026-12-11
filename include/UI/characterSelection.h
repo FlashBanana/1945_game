@@ -3,7 +3,7 @@
 
 #include "engine/spriteRenderer.h"
 #include "UI/buttons.h"
-#include "constants.h"
+#include "globals.h"
 
 typedef struct
 {

@@ -1,45 +1,34 @@
 #include "Player.h"
 
-player initialize_player(double speed, int lives, float health, float shotSpeed, float bombSpeed, Vector2 position, Texture2D atlas, sprite sprite_size, BulletPool playerBulletPool, BombPool playerBombPool,Vector2 bulletDirection, Sound PlaneSound, Sound supportPlaneSound)
+Player initialize_player(int lives,Info playerStats, Timer flickerTimer, Sound PlaneSound, Sound supportPlaneSound)
 {
-    Rectangle scaledSprite = getScaledRect(sprite_size.sprite,sprite_size.scale);
-    sprite_size.scaledRect = scaledSprite;
-    player new_player = 
+    
+    Rectangle scaledSprite = get_scaled_rect(playerStats.spriteInfo.sprite,playerStats.spriteInfo.scale);
+    playerStats.spriteInfo.scaledRect = scaledSprite;
+    
+    Player new_player = 
     {
-        .speed = speed,
+        .playerStats = playerStats,
+        .flickerTimer = flickerTimer,
         .lives = lives,
-        .health = health,
-        .maxHealth = health,
-        .shotTimer = shotSpeed,
-        .OGshotTimer = shotSpeed,
-        .bombTimer = bombSpeed,
-        .OGbombTimer = bombSpeed,
-        .position = position,
-        .atlas = atlas,
         .PlaneSound = PlaneSound,
         .supportPlaneSound = supportPlaneSound,
-        .sprite_size = sprite_size,
         .numBullets = 1,
-        .playerBulletPool = playerBulletPool,
-        .playerBombPool = playerBombPool,
-        .bulletDirection = bulletDirection,
         .isInvulnerable = 0,
         .isFlickering = 0,
-        .flickerTimer = 0.0f,
-        .invulnerabilityTimer = 0.0f
     };
     return new_player;
 }
 
-void draw_player(player* player)
+void draw_player(Player* player)
 {
     
     if(player->isFlickering == 0)
-        DrawTexturePro(player->atlas,player->sprite_size.sprite,player->sprite_size.scaledRect,VectorZero,0,WHITE);
+        DrawTexturePro(player->playerStats.atlas,player->playerStats.spriteInfo.sprite,player->playerStats.spriteInfo.scaledRect,VectorZero,0,WHITE);
         //DrawTextureRec(player->sprite,player->sprite_size, player->position, WHITE);
 }
 
-void update_player(player* player,float deltaTime)
+void update_player(Player* player,float deltaTime)
 {
     if(player->isInvulnerable == 0)
     {
@@ -47,83 +36,87 @@ void update_player(player* player,float deltaTime)
         if(!IsSoundPlaying(player->supportPlaneSound)) PlaySound(player->supportPlaneSound);
         //float w = player->sprite_size.sprite.width * player->sprite_size.scale;
         //float h = player->sprite_size.sprite.height * player->sprite_size.scale;
-        if((IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) && player->position.x > 0)
-        player->position.x -= player->speed;
+        if((IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) && player->playerStats.position.x > 0)
+        player->playerStats.position.x -= player->playerStats.speed;
 
-        if((IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) && player->position.x < GetScreenWidth() - player->sprite_size.scaledRect.width)
-        player->position.x += player->speed;
+        if((IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) && player->playerStats.position.x < GetScreenWidth() - player->playerStats.spriteInfo.scaledRect.width)
+        player->playerStats.position.x += player->playerStats.speed;
 
-        if((IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) && player->position.y > 0)
-        player->position.y -= player->speed;
+        if((IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) && player->playerStats.position.y > 0)
+        player->playerStats.position.y -= player->playerStats.speed;
 
-        if((IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) && player->position.y < GetScreenHeight() - player->sprite_size.scaledRect.height)
-        player->position.y += player->speed;
+        if((IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) && player->playerStats.position.y < GetScreenHeight() - player->playerStats.spriteInfo.scaledRect.height)
+        player->playerStats.position.y += player->playerStats.speed;
 
-        player->shotTimer -= deltaTime; 
-        player->bombTimer -= deltaTime;
+        player->playerStats.shotTimer.timerCheck -= deltaTime; 
+        player->playerStats.bombTimer.timerCheck -= deltaTime;
 
-        if(IsKeyDown(KEY_Z) && player->shotTimer < 0)
+        if(IsKeyDown(KEY_Z) && player->playerStats.shotTimer.timerCheck < 0)
         {
             
-            PlaySound(player->playerBulletPool.bulletSounds[rand() % player->playerBulletPool.maxBulletSounds]);
+            PlaySound(player->playerStats.bulletPool.bulletSounds[rand() % player->playerStats.bulletPool.maxBulletSounds]);
             check_num_bullets(*player);
-            player->shotTimer = player->OGshotTimer;
+            player->playerStats.shotTimer.timerCheck = player->playerStats.shotTimer.timerDuration;
         }
-        if(IsKeyDown(KEY_B) && player->bombTimer < 0)
+        if(IsKeyDown(KEY_B) && player->playerStats.bombTimer.timerCheck < 0 && numBombs > 0)
         {
-            PlaySound(player->playerBombPool.bombSound);
-            spawn_bomb(&player->playerBombPool,GetTurretPosition(player),player->bulletDirection);
-            player->bombTimer = player->OGbombTimer;
+            PlaySound(player->playerStats.bombPool.bombSound);
+            spawn_bomb(&player->playerStats.bombPool,get_turret_position(player),player->playerStats.bulletDirection,1);
+            player->playerStats.bombTimer.timerCheck = player->playerStats.bombTimer.timerDuration;
         }
-        updateScaledSpritePos(&player->sprite_size,player->position);
+        update_scaled_sprite_pos(&player->playerStats.spriteInfo,player->playerStats.position);
     }
     else
     {
             
-        player->invulnerabilityTimer += deltaTime;
-        if(player->invulnerabilityTimer > 3.0f)
+        player->playerStats.invulnerabilityTimer.timerCheck += deltaTime;
+        if(player->playerStats.invulnerabilityTimer.timerCheck > player->playerStats.invulnerabilityTimer.timerDuration)
         {
             player->isInvulnerable = 0;
             player->isFlickering = 0;
-            player->invulnerabilityTimer = 0.0f;
+            player->playerStats.invulnerabilityTimer.timerCheck = 0.0f;
         }
         else
         {
-            player->flickerTimer += deltaTime;
-            if(player->flickerTimer > 0.5f)
+            player->flickerTimer.timerElapsed += deltaTime;
+            if(player->flickerTimer.timerElapsed > player->flickerTimer.timerCheck)
             {
                 player->isFlickering = player->isFlickering == 0 ? 1 : 0;
-                player->flickerTimer = 0.0f;
+                player->flickerTimer.timerElapsed = 0.0f;
             }
         }
     }
     
 }
 
-Vector2 GetTurretPosition(player* player)
+Vector2 get_turret_position(Player* player)
 {
     Vector2 turret_pos = {0,0};
-    turret_pos.x = (player->position.x + player->sprite_size.scaledRect.width/2);
-    turret_pos.y = player->position.y;
+    turret_pos.x = (player->playerStats.position.x + player->playerStats.spriteInfo.scaledRect.width/2);
+    turret_pos.y = player->playerStats.position.y;
     return turret_pos;
 }
 
-void GetDamage(player* Player, float damage)
+void get_damage(Player* Player, float damage)
 {
-    Player->health -= damage;
-    if(Player->health <= 0.0f)
+    Player->playerStats.health -= damage;
+    if(Player->playerStats.health <= 0.0f)
     {
         lives -= 1;
-        Player->health = Player->maxHealth;
+        Player->playerStats.health = Player->playerStats.maxHealth;
         Player->isInvulnerable = 1;
+        if(lives <= 0)
+        {
+            UI_shown = GAMEOVER;
+        }
     }
 }
 
-void check_num_bullets(player Player)
+void check_num_bullets(Player Player)
 {
     if (Player.numBullets < 1)
     {
-        spawn_bullet(&Player.playerBulletPool, GetTurretPosition(&Player), Player.bulletDirection);
+        spawn_bullet(&Player.playerStats.bulletPool, get_turret_position(&Player), Player.playerStats.bulletDirection);
         return;
     }
 
@@ -138,7 +131,7 @@ void check_num_bullets(player Player)
             .y = -3.0f
         };
 
-        spawn_bullet(&Player.playerBulletPool, GetTurretPosition(&Player), bulletDirection);
+        spawn_bullet(&Player.playerStats.bulletPool, get_turret_position(&Player), bulletDirection);
     }
 }
 

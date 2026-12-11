@@ -7,7 +7,7 @@ BombPool instantiate_bomb_pool(int maxBombs, double bomb_speed, float damage, Ve
     bombPool.bomb = (Bomb*)malloc(sizeof(Bomb) * maxBombs);
     bombPool.availableBombs = (maxBombs > 0) ? maxBombs : 0;
     bombPool.bombSound = bombSound;
-    sprite_size.scaledRect = getScaledRect(sprite_size.sprite, 1);
+    sprite_size.scaledRect = get_scaled_rect(sprite_size.sprite, 1);
 
     for(int i = 0; i < maxBombs; i++)
     {
@@ -26,7 +26,7 @@ BombPool instantiate_bomb_pool(int maxBombs, double bomb_speed, float damage, Ve
     return bombPool;
 }
 
-void spawn_bomb(BombPool* pool, Vector2 pos, Vector2 direction)
+void spawn_bomb(BombPool* pool, Vector2 pos, Vector2 direction, int isPlayer)
 {
     if(pool == 0) return;
 
@@ -40,15 +40,14 @@ void spawn_bomb(BombPool* pool, Vector2 pos, Vector2 direction)
             pool->bomb[i].position = bomb_pos;
             pool->bomb[i].direction = direction;
             pool->bomb[i].active = 1;
-            pool->availableBombs--;
-            numBombs--;
-            updateScaledSpritePos(&pool->bomb[i].sprite_size,pool->bomb[i].position);
+            if(isPlayer == 1) numBombs--;
+            update_scaled_sprite_pos(&pool->bomb[i].sprite_size,pool->bomb[i].position);
             return;
         }
     }
 }
 
-int IsBombInScreen(Bomb bomb)
+int is_bomb_in_screen(Bomb bomb)
 {
     if(bomb.position.x <= -50.0f || bomb.position.y <= - 25.0f)
     {
@@ -67,7 +66,7 @@ void draw_bomb(BombPool* pool)
     {
          if(pool->bomb[i].active == 1)
         {
-            updateScaledSpritePos(&pool->bomb[i].sprite_size,pool->bomb[i].position);
+            update_scaled_sprite_pos(&pool->bomb[i].sprite_size,pool->bomb[i].position);
             //DrawTextureRec(pool->bullets[i].sprite,pool->bullets[i].sprite_size,pool->bullets[i].position,WHITE);
             DrawTexturePro(pool->bomb[i].atlas,pool->bomb[i].sprite_size.sprite,pool->bomb[i].sprite_size.scaledRect,VectorZero,0,WHITE);
         }
@@ -81,11 +80,20 @@ void update_bomb(BombPool* pool)
         {
             pool->bomb[i].position.x += pool->bomb[i].direction.x * pool->bomb[i].bomb_speed;
             pool->bomb[i].position.y += pool->bomb[i].direction.y * pool->bomb[i].bomb_speed;
-            if(IsBombInScreen(pool->bomb[i]) == 0) 
+            if(is_bomb_in_screen(pool->bomb[i]) == 0) 
             {
                 pool->bomb[i].active = 0;
             }
-            updateScaledSpritePos(&pool->bomb[i].sprite_size,pool->bomb[i].position);
+            update_scaled_sprite_pos(&pool->bomb[i].sprite_size,pool->bomb[i].position);
         }
     }
 }
+
+void free_bomb_pool(BombPool* pool)
+{
+    free(pool->bomb);
+    pool->bomb = NULL;
+    pool->maxBombs = 0;
+    pool->availableBombs = 0;
+}
+

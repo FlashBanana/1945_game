@@ -1,7 +1,7 @@
 #include "UI/buttons.h"
 #include "Game.h"
 
-Rectangle GetButtonBounds(button_UI* button)
+Rectangle get_button_bounds(button_UI* button)
 {
     Rectangle bounds = {
         button->button.scaledRect.x,
@@ -12,9 +12,9 @@ Rectangle GetButtonBounds(button_UI* button)
     return bounds;
 }
 
-void checkButton(sprite* arrow, button_UI* button)
+void check_button(sprite* arrow, button_UI* button)
 {
-    if(CheckCollisionPointRec(GetMousePosition(),GetButtonBounds(button)))
+    if(CheckCollisionPointRec(GetMousePosition(),get_button_bounds(button)))
     {
         Vector2 arrowPos = {button->button.pos.x - 25, button->button.pos.y};
         arrow->pos = arrowPos;
@@ -22,23 +22,20 @@ void checkButton(sprite* arrow, button_UI* button)
     }
 }
 
-void selectCharacter(button_UI* button)
+void select_character(button_UI* button)
 {
     Game* game = (Game*)button->gameData;
 
-    game->Player.sprite_size.sprite = button->button.sprite;
+    game->Player.playerStats.spriteInfo.sprite = button->button.sprite;
     UI_shown = BANNER;
 }
-void quitGame(button_UI* button)
-{
-    CloseWindow();
-}
-void resumeGame(button_UI* button)
+
+void resume_game(button_UI* button)
 {
     UI_shown = BANNER;
 }
 
-void goToCharSelection(button_UI* button)
+void go_to_char_selection(button_UI* button)
 {
     UI_shown = CHARACTERSELECTION;
 }

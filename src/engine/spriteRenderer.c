@@ -2,7 +2,7 @@
 
 Texture2D atlasTXT = {0};
 
-Rectangle getScaledRect(Rectangle sprite_size, float scale)
+Rectangle get_scaled_rect(Rectangle sprite_size, float scale)
 {
     if(scale < 0.0f) scale = 1.0f;
     Rectangle spriteScaled = {
@@ -15,7 +15,7 @@ Rectangle getScaledRect(Rectangle sprite_size, float scale)
     return spriteScaled;
 } // rect for mainly collisions calculations
 
-void updateScaledSpritePos(sprite* spireToUpdate,Vector2 pos)
+void update_scaled_sprite_pos(sprite* spireToUpdate,Vector2 pos)
 {
     spireToUpdate->pos = pos;
         spireToUpdate->scaledRect = (Rectangle){
@@ -24,4 +24,9 @@ void updateScaledSpritePos(sprite* spireToUpdate,Vector2 pos)
             (spireToUpdate->sprite.width * spireToUpdate->scale) * screenScale.x,
             (spireToUpdate->sprite.height * spireToUpdate->scale) * screenScale.y
         };
+}
+
+Vector2 get_sprite_center(sprite Sprite)
+{
+    return (Vector2){Sprite.scaledRect.width/2,Sprite.scaledRect.height/2};
 }

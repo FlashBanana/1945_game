@@ -2,7 +2,7 @@
 #define GAMESCENE_H
 
 #include "UI/buttons.h"
-#include "constants.h"
+#include "globals.h"
 #include "engine/spriteRenderer.h"
 #include "engine/VFX.h"
 

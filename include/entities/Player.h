@@ -2,48 +2,36 @@
 #define PLAYER_H
 
 #include "Bullet.h"
-#include "constants.h"
+#include "globals.h"
 #include "Bombs.h"
 #include "engine/spriteRenderer.h"
-
+#include "EntityStats.h"
+#include "engine/Utility.h"
 
 typedef struct
 {
-    double speed;
     int lives;
+    int numBullets;
     int isInvulnerable;
     int isFlickering;
-    int numBullets;
-    float health;
-    float maxHealth;
-    float invulnerabilityTimer;
-    float flickerTimer;
-    float shotTimer;
-    float OGshotTimer;
-    float bombTimer;
-    float OGbombTimer;
-    Vector2 bulletDirection;
-    Vector2 position;
-    Texture2D atlas;
+    Timer flickerTimer;
+    Info playerStats;
     Sound PlaneSound;
     Sound supportPlaneSound;
-    sprite sprite_size;
-    BulletPool playerBulletPool;
-    BombPool playerBombPool;
-}player;
+}Player;
 
-player initialize_player(double speed, int lives, float health, float shotSpeed, float bombSpeed, Vector2 position, Texture2D atlas, sprite sprite_size, BulletPool playerBulletPool, BombPool playerBombPool,Vector2 bulletDirection, Sound PlaneSound, Sound supportPlaneSound);
+Player initialize_player(int lives,Info playerStats, Timer flickerTimer, Sound PlaneSound, Sound supportPlaneSound);
 
-void draw_player(player* player);
+void draw_player(Player* player);
 
-void update_player(player* player,float deltaTime);
+void update_player(Player* player,float deltaTime);
 
-Vector2 GetTurretPosition(player* player);
+Vector2 get_turret_position(Player* player);
 
-void GetDamage(player* Player, float damage);
+void get_damage(Player* Player, float damage);
 
-void check_num_bullets(player Player);
+void check_num_bullets(Player Player);
 
-void LoseHealthAnimation(player* Player);
+void lose_health_animation(Player* Player);
 
 #endif

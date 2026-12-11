@@ -17,9 +17,9 @@ gameScene initialize_game_scene(Texture2D atlas, Rectangle borderRect,Rectangle 
         .difficultySprite = difficultySprite,
         .difficultyAnim = difficultyAnimation
     };
-    gameSceneUI.scoreSprite.scaledRect = getScaledRect(gameSceneUI.scoreSprite.sprite, gameSceneUI.scoreSprite.scale);
-    gameSceneUI.bombSprite.scaledRect = getScaledRect(gameSceneUI.bombSprite.sprite, gameSceneUI.bombSprite.scale);
-    gameSceneUI.difficultySprite.scaledRect = getScaledRect(gameSceneUI.difficultySprite.sprite, gameSceneUI.difficultySprite.scale);
+    gameSceneUI.scoreSprite.scaledRect = get_scaled_rect(gameSceneUI.scoreSprite.sprite, gameSceneUI.scoreSprite.scale);
+    gameSceneUI.bombSprite.scaledRect = get_scaled_rect(gameSceneUI.bombSprite.sprite, gameSceneUI.bombSprite.scale);
+    gameSceneUI.difficultySprite.scaledRect = get_scaled_rect(gameSceneUI.difficultySprite.sprite, gameSceneUI.difficultySprite.scale);
     return gameSceneUI;
 }
 
@@ -60,8 +60,8 @@ void draw_game_scene(gameScene gameSCN)
             Vector2 origin = { 0.0f, 0.0f };
             DrawTexturePro(gameSCN.atlas, borderSource, barRect, origin, 0.0f, WHITE);
             DrawRectangle((int)(barRect.x + pad), (int)(barRect.y + pad), (int)currentInnerW, (int)innerH, fillColor);
-            updateScaledSpritePos(&gameSCN.scoreSprite,gameSCN.scoreSprite.pos);
-            updateScaledSpritePos(&gameSCN.difficultySprite,gameSCN.difficultySprite.pos);
+            update_scaled_sprite_pos(&gameSCN.scoreSprite,gameSCN.scoreSprite.pos);
+            update_scaled_sprite_pos(&gameSCN.difficultySprite,gameSCN.difficultySprite.pos);
             DrawTexturePro(gameSCN.atlas, gameSCN.scoreSprite.sprite, gameSCN.scoreSprite.scaledRect,VectorZero, 0, WHITE);
             DrawTexturePro(gameSCN.atlas, gameSCN.difficultySprite.sprite, gameSCN.difficultySprite.scaledRect,VectorZero, 0, WHITE);
             DrawText(TextFormat("%d",score),gameSCN.scoreSprite.pos.x + gameSCN.scoreSprite.scaledRect.width + 15, gameSCN.scoreSprite.pos.y, 28, YELLOW);
@@ -77,7 +77,7 @@ void draw_game_scene(gameScene gameSCN)
             for (int i = 0; i < numBombs; i++)
             {
                 Vector2 bombPos = { baseBombX + offset * i, baseBombY };
-                updateScaledSpritePos(&gameSCN.bombSprite, bombPos);
+                update_scaled_sprite_pos(&gameSCN.bombSprite, bombPos);
                 DrawTexturePro(gameSCN.atlas,gameSCN.bombSprite.sprite,gameSCN.bombSprite.scaledRect,VectorZero,0.0f,WHITE);
             }
 }

@@ -17,27 +17,23 @@ const char* appDir = GetApplicationDirectory();
 
 Texture2D atlas = LoadTexture("resources/images/1945_atlas.png");
 Sound difficultyIncrease = LoadSound("resources/SFX/difficultyIncrease.mp3");
-
+Music backgroundMusic = LoadMusicStream("resources/SFX/background.mp3");
+PlayMusicStream(backgroundMusic);
 // Initialization
 Game* gameManager = calloc(1, sizeof(*gameManager));
-initializeGame(gameManager,atlas);
+initialize_game(gameManager,atlas);
 
 TraceLog(LOG_INFO, "App directory: %s", appDir);
 
 ChangeDirectory(appDir);
 
-
-// Load spritesheet animation, 6 frames width
-int currentFrame = 0;
-int framesCounter = 0;
-int framesSpeed = 8; // Number of spritesheet frames shown by second
-
 SetTargetFPS(60); // Set our game to run at 60 frames-per-second
 
 // Main game loop
 
-while (!WindowShouldClose()) // Detect window close button or ESC key
+while (!WindowShouldClose() && !quitRequested) // Detect window close button or ESC key
 {
+    UpdateMusicStream(backgroundMusic);
     BeginDrawing();
     deltaTime = GetFrameTime();
     draw_map(&gameManager->map);
@@ -70,44 +66,55 @@ while (!WindowShouldClose()) // Detect window close button or ESC key
 
         if(IsKeyDown(KEY_P)) UI_shown = PAUSE;
 
-        if (IsKeyPressed(KEY_RIGHT)) framesSpeed++;
-
-        else if (IsKeyPressed(KEY_LEFT)) framesSpeed--;
-
-        if (framesSpeed > MAX_FRAME_SPEED) framesSpeed = MAX_FRAME_SPEED;
-
-        else if (framesSpeed < MIN_FRAME_SPEED) framesSpeed = MIN_FRAME_SPEED;
-
         // Draw
         
         difficultyTimer += deltaTime;
-        if(difficultyTimer >= 5.0f)
+        if(difficultyTimer >= 30.0f)
         {
             increase_enemy_stats(&gameManager->enemyPool);
+            increase_boss_difficulty(&gameManager->boss);
             difficultyTimer = 0.0f;
             difficultyLevel += 1;
             PlaySound(difficultyIncrease);
             animate_difficulty(gameManager->userInterface.gameScene);
         }
-        ClearBackground(RAYWHITE);
-        draw_UI(&gameManager->userInterface);
-        draw_perk(gameManager->enemyPool.availablePerks);
-        draw_player(&gameManager->Player);
-        draw_enemy(&gameManager->enemyPool);
-
-        //DrawTexture(texture, 15, 40, WHITE)
+        if(gameManager->boss.active == 0)
+        {
+            bossSpawnTimer.timerElapsed += deltaTime;
+            if(bossSpawnTimer.timerElapsed >= bossSpawnTimer.timerCheck)
+            {
+                spawn_boss(&gameManager->boss);
+                bossSpawnTimer.timerElapsed = 0.0f;
+            }
+        }
         
-        draw_bullet(&gameManager->Player.playerBulletPool);
-        draw_bullet(&gameManager->enemyPool.bulletPool);
-        draw_bomb(&gameManager->Player.playerBombPool);
-        update_enemy(&gameManager->enemyPool,gameManager->Player.position,GetFrameTime());
+
+        ClearBackground(RAYWHITE);
+        
+        draw_enemy(&gameManager->enemyPool);
+        draw_perk(gameManager->enemyPool.availablePerks);
+        draw_perk(gameManager->boss.bossPerkPool);
+        draw_player(&gameManager->Player);
+        draw_boss(gameManager->boss);
+        draw_bullet(&gameManager->Player.playerStats.bulletPool);
+        draw_bullet(&gameManager->enemyPool.enemyPoolInfo.bulletPool);
+        draw_bullet(&gameManager->boss.bossInfo.bulletPool);
+        draw_bomb(&gameManager->Player.playerStats.bombPool);
+        draw_bomb(&gameManager->boss.bossInfo.bombPool);
+        draw_UI(&gameManager->userInterface);
+        
+        update_enemy(&gameManager->enemyPool,gameManager->Player.playerStats.position,GetFrameTime());
+        update_boss(&gameManager->boss,gameManager->Player.playerStats.position);
         update_player(&gameManager->Player,GetFrameTime());
         update_UI(&gameManager->userInterface,gameManager->Player);
-        update_bullet(&gameManager->Player.playerBulletPool);
-        update_bullet(&gameManager->enemyPool.bulletPool);
-        update_bomb(&gameManager->Player.playerBombPool);
-        update_collisions(&gameManager->Player,&gameManager->enemyPool.bulletPool,&gameManager->Player.playerBulletPool,&gameManager->enemyPool,&gameManager->enemyPool.availablePerks);
+        update_bullet(&gameManager->Player.playerStats.bulletPool);
+        update_bullet(&gameManager->enemyPool.enemyPoolInfo.bulletPool);
+        update_bullet(&gameManager->boss.bossInfo.bulletPool);
+        update_bomb(&gameManager->Player.playerStats.bombPool);
+        update_bomb(&gameManager->boss.bossInfo.bombPool);
+        update_collisions(&gameManager->Player,&gameManager->enemyPool.enemyPoolInfo.bulletPool,&gameManager->Player.playerStats.bulletPool,&gameManager->boss,&gameManager->enemyPool,&gameManager->enemyPool.availablePerks,&gameManager->boss.bossPerkPool);
         update_perk(&gameManager->enemyPool.availablePerks);
+        update_perk(&gameManager->boss.bossPerkPool);
 
     #pragma endregion
         break;
@@ -116,6 +123,13 @@ while (!WindowShouldClose()) // Detect window close button or ESC key
 EndDrawing();
 
 }
+
+free_game(gameManager);
+UnloadTexture(atlas);
+StopMusicStream(backgroundMusic);
+UnloadMusicStream(backgroundMusic);
+CloseAudioDevice();
+CloseWindow();   
 
 UnloadTexture(atlas); // Texture unloading
 

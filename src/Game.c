@@ -1,6 +1,5 @@
 #include "Game.h"
 
-
 #pragma region INITIALIZING GLOBALS
 int lives = 3;
 int screenWidth = 800;
@@ -13,33 +12,49 @@ float deltaTime = 0.0f;
 int difficultyLevel = 0;
 float difficultyTimer = 0.0f;
 int score = 0;
+Timer bossSpawnTimer = {
+    .timerCheck = 60.0f,
+    .timerElapsed = 0.0f
+};
+
+Sound planeExplosionSFX = {0};
+int quitRequested = 0;
+
 #pragma endregion
 
-void restartGame(button_UI* button)
+void restart_game(button_UI* button)
 {
     Game* game = (Game*)button->gameData;
-    Texture2D atlas = game->atlas;
-    initializeGame((Game*)&button->gameData,atlas);
+    Texture2D atlas = game->atlas;   // copia PRIMA di rigenerare tutto
+
+    free_game(game);
+
+    lives = 3;
+    score = 0;
+    numBombs = 3;
+    difficultyLevel = 0;
+    difficultyTimer = 0.0f;
+
+    initialize_game(game, atlas);
+    UI_shown = CHARACTERSELECTION;
 }
 
-void initializeGame(Game* game,Texture2D atlas)
+void initialize_game(Game* game,Texture2D atlas)
 {   
-
     screenScale.x = (float)screenWidth / 640.0f;
     screenScale.y = (float)screenHeight / 480.0f;
-    Texture2D atlasTXT = atlas;
     Sound bulletSounds[2] = {
         LoadSound("resources/SFX/bullet_1.mp3"),
         LoadSound("resources/SFX/bullet_2.mp3")
     };
-
     Sound planeSound = LoadSound("resources/SFX/PlaneSound.mp3");
     Sound planeSound2 = LoadSound("resources/SFX/PlaneSound2.mp3");
     Sound bombSound = LoadSound("resources/SFX/bomb.mp3");
+    planeExplosionSFX = LoadSound("resources/SFX/planeExplosion.mp3");
+    Sound bossDeathSFX = LoadSound("resources/SFX/bossDeath.mp3");
 
-    sprite arrowSprite = {{0,0}, {568,384,8,23}};
+    sprite arrowSprite = {{0,-23}, {568,384,8,23}};
 
-    TraceLog(LOG_INFO,"ce %d", atlasTXT);
     #pragma region Instantiating explosions sprites
     sprite explosion1 = {
         .pos = {0,0},
@@ -68,8 +83,6 @@ void initializeGame(Game* game,Texture2D atlas)
     };
     explosionSprites = initialize_explosions(explosions,3,planeExplosion1,7);
     #pragma endregion
-    Vector2 position = { 0.0f, 0.0f };
-    Rectangle frameRec = { 1.0f, 2.0f,35,35};
     Vector2 test_pos = {0.0f, 0.0f};
     //BULLETS
     Vector2 defaultBulletDirection = {0,-3};
@@ -87,7 +100,9 @@ void initializeGame(Game* game,Texture2D atlas)
         .scaledRect = RectZero
     };
 
-    //PLAYER
+    #pragma region PLAYER INITIALIZATION
+    BulletPool playerBulletPool = instantiate_bullet_pool(250,1,1,test_pos,atlas,defaultBulletFrame,defaultBulletDirection,bulletSounds,2);
+    BombPool playerBombPool = instantiate_bomb_pool(6,3,999,test_pos,atlas,defaultBombFrame,defaultBulletDirection, bombSound);
     Vector2 playerPosition = {GetScreenWidth()/2 - 16,GetScreenHeight()/2 - 16};
     Rectangle framePlayer = {5,400,62,63};
     sprite playerSprite = 
@@ -95,74 +110,106 @@ void initializeGame(Game* game,Texture2D atlas)
         .pos = playerPosition,
         .sprite = framePlayer,
         .scaledRect = RectZero,
-        .scale = 1.5f
+        .scale = 1.0f
     };
     
-    BulletPool playerBulletPool = instantiate_bullet_pool(250,1,1,test_pos,atlas,defaultBulletFrame,defaultBulletDirection,bulletSounds,2);
-    BombPool playerBombPool = instantiate_bomb_pool(6,3,999,test_pos,atlas,defaultBombFrame,defaultBulletDirection, bombSound);
-    player simone = initialize_player(3,3,100,0.15f,1.0f,playerPosition,atlas,playerSprite,playerBulletPool,playerBombPool,defaultBulletDirection,planeSound,planeSound2);
+    Info playerInfo = {
+        .bombTimer = {
+            .timerDuration = 1.0f,
+        },
+        .invulnerabilityTimer = {
+            .timerDuration = 3.0f
+        },
+        .shotTimer = {
+            .timerDuration = 0.15f
+        },
+        .bombPool = playerBombPool,
+        .bulletPool = playerBulletPool,
+        .position = playerPosition,
+        .atlas = atlas,
+        .spriteInfo = playerSprite,
+        .damage = 1,
+        .health = 100,
+        .maxHealth = 100,
+        .bulletDirection = {0,-2},
+        .shotSpeed = 0,
+        .speed = 4.0f
+    };
+    Timer flickerTimer = {
+        .timerCheck = 0.33f,
+        .timerElapsed = 0.0f
+    };
+    Player player = initialize_player(3,playerInfo,flickerTimer,planeSound,planeSound2);
+    //initialize_player(3,3,100,0.15f,1.0f,playerPosition,atlas,playerSprite,playerBulletPool,playerBombPool,defaultBulletDirection,planeSound,planeSound2);
+    #pragma endregion
     
     #pragma region Creating buttons
     // DEFAULT BUTTONS
     button_UI playGameButton = { 
         .button = {
             {
-                (GetScreenWidth()/2) - 32,GetScreenHeight() / 3},
+                (GetScreenWidth()/2) - 51,GetScreenHeight() / 2},
                 {578,384,102,23},
                 .scaledRect = RectZero,
                 .scale = 1
             },
             .btnState = 0,
             .buttonHover = NULL,
-            .buttonSelect = goToCharSelection,
+            .buttonSelect = go_to_char_selection,
             .gameData = game
         };
     button_UI quitGameButton = { 
         .button = {
             {
-                (GetScreenWidth()/2 - 32),(GetScreenHeight() / 3) + 120},
-                {578,461,47,17},
+                (GetScreenWidth()/2 - 22),(GetScreenHeight() / 3) + 120},
+                {578,461,44,15},
                 .scaledRect = RectZero,
                 .scale = 1
             },
             .btnState = 0,
             .buttonHover = NULL,
-            .buttonSelect = quitGame,
+            .buttonSelect = close_game,
             .gameData = game
         };
     button_UI restartGameButton = {
         .button = {
             {
                 (GetScreenWidth()/2 - 32),(GetScreenHeight() / 3) + 60},
-                {576,496,76,14},
+                {582,504,74,13},
                 .scaledRect = RectZero,
                 .scale = 1
             },
             .btnState = 0,
             .buttonHover = NULL,
-            .buttonSelect = restartGame,
+            .buttonSelect = restart_game,
             .gameData = game
         };
     button_UI resumeButton = {
         .button = {
             {
                 (GetScreenWidth()/2 - 32),(GetScreenHeight() / 3)},
-                {576,480,67,14},
+                {582,518,64,13},
                 .scaledRect = RectZero,
                 .scale = 1
             },
             .btnState = 0,
             .buttonHover = NULL,
-            .buttonSelect = resumeGame,
+            .buttonSelect = resume_game,
             .gameData = game
         };
     #pragma endregion
 
     #pragma region initializing mainMenu
+    sprite bannerIcon = {
+        .pos = {(screenWidth / 2) - 180,20},
+        .sprite = {704,405,112,55},
+        .scale = 3
+    };
+
 
     Rectangle menuSize = {0,0,GetScreenWidth(),GetScreenHeight()};
     button_UI buttons[2] = {playGameButton, quitGameButton};
-    mainMenu mainMenu = initialize_main_menu(atlas,menuSize,RectZero,buttons,2,arrowSprite);
+    mainMenu mainMenu = initialize_main_menu(atlas,menuSize,RectZero,buttons,2,arrowSprite,bannerIcon);
 
     #pragma endregion
 
@@ -184,7 +231,7 @@ void initializeGame(Game* game,Texture2D atlas)
             },
             .btnState = 0,
             .buttonHover = NULL,
-            .buttonSelect = selectCharacter,
+            .buttonSelect = select_character,
             .gameData = game
         };
     button_UI character2 = {
@@ -196,7 +243,7 @@ void initializeGame(Game* game,Texture2D atlas)
             },
             .btnState = 0,
             .buttonHover = NULL,
-            .buttonSelect = selectCharacter,
+            .buttonSelect = select_character,
             .gameData = game
         };
     button_UI characters[2] = { character1, character2 };
@@ -205,24 +252,25 @@ void initializeGame(Game* game,Texture2D atlas)
     #pragma endregion
 
     #pragma region initializing gameOver menu
+    sprite scoreSprite = {
+        .pos = {275,125},
+        .sprite = {573,160,61,14},
+        .scale = 2
+    };
     sprite gameOverSprite = {{(GetScreenWidth() / 2) - 49,100},{301,499,98,18}};
-    button_UI gameOverButtons[3] = {playGameButton,quitGameButton,restartGameButton};
-    gameOver gameOver = initialize_game_over(atlas, gameOverSprite,gameOverButtons,3,arrowSprite);
+    button_UI gameOverButtons[2] = {quitGameButton,restartGameButton};
+    gameOver gameOver = initialize_game_over(atlas, gameOverSprite,scoreSprite,gameOverButtons,2,arrowSprite);
     #pragma endregion
 
     #pragma region initializing banner UI
-
+    bannerIcon.pos = (Vector2){screenWidth - 150,screenHeight - 65};
+    bannerIcon.scale = 1;
     Rectangle borderRect = {1,GetScreenHeight() - 76,GetScreenWidth() - 1, 76};
     Rectangle innerRect = {2,GetScreenHeight() - 75,GetScreenWidth()-2, 75};
     sprite healthBorderRect = {{32,GetScreenHeight() - 30},{372,211,129, 13}};
     Rectangle healthInnerRect = {32,GetScreenHeight() - 40,300, 20};
     sprite lifeIcon = {{32,GetScreenHeight() - 70},{136,202,31,31}};
-    sprite bannerIcon = {{GetScreenWidth() - 150,GetScreenHeight() - 65},{704,405,112,55}};
-    sprite scoreSprite = {
-        .pos = {350,GetScreenHeight() - 70},
-        .sprite = {573,160,61,14},
-        .scale = 2
-    };
+    scoreSprite.pos = (Vector2){350,GetScreenHeight() - 70};
     sprite bombSprite = {
         .pos = {335,GetScreenHeight() - 40},
         .sprite = {268,268,31,30},
@@ -242,7 +290,7 @@ void initializeGame(Game* game,Texture2D atlas)
         .invertAnimation = 0,
         .playAnimation = NULL
     };
-    gameScene banner = initialize_game_scene(atlas, borderRect,innerRect,healthBorderRect,healthInnerRect,bannerIcon,lifeIcon,bombSprite,scoreSprite,difficultySprite,difficultyAnimation,lives,simone.health);
+    gameScene banner = initialize_game_scene(atlas, borderRect,innerRect,healthBorderRect,healthInnerRect,bannerIcon,lifeIcon,bombSprite,scoreSprite,difficultySprite,difficultyAnimation,lives,player.playerStats.health);
 
     #pragma endregion
 
@@ -310,7 +358,7 @@ void initializeGame(Game* game,Texture2D atlas)
         enemy_sprite_4
     };
 
-    Vector2 playerRect = {simone.sprite_size.scaledRect.width,simone.sprite_size.scaledRect.height};
+    Vector2 playerRect = {player.playerStats.spriteInfo.scaledRect.width,player.playerStats.spriteInfo.scaledRect.height};
 
     #pragma region INITIALIZING PERKS
     sprite lifeUpSprite = {
@@ -387,17 +435,123 @@ void initializeGame(Game* game,Texture2D atlas)
         bulletsUp,
         bombRefill
     };
-    perkPool perks = initialize_perkPool(availablePerks,3,10,0.05f,atlas);
+    PerkPool perks = initialize_perk_pool(availablePerks,3,10,0.05f,atlas);
 
     #pragma endregion
 
-    EnemyPool enemy = initialize_enemy(5,1,10,5,atlas,5,enemy_sprites,playerRect,enemyBulletPool,perks);
+    Info enemyInfo = {
+        .shotTimer = {
+            .timerDuration = 1.0f,
+            .timerCheck = 1.0f
+        },
+        .bombPool = enemyBombPool,
+        .bulletPool = enemyBulletPool,
+        .position = VectorZero,
+        .atlas = atlas,
+        .multiSpriteInfo = malloc(5 * sizeof(sprite)),
+        .maxSprites = 5,
+        .damage = 1,
+        .health = 5,
+        .bulletDirection = {0,3},
+        .shotSpeed = 60.0f,
+        .speed = 2.0f
+    };
+    Timer explosionTimer = {
+        .timerCheck = 0.025f,
+        .timerElapsed = 0.0f,
+        .timerDuration = 0.025f * explosionSprites->maxSprites
+    };
+    EnemyPool enemyPool = initialize_enemy(enemyInfo,explosionTimer,enemy_sprites,0.25f, 10, 6, 5, playerRect, perks);
+
     #pragma endregion
 
-    game->Player = simone;
-    game->enemyPool = enemy;
+    #pragma region BOSS INITIALIZATION
+
+    sprite bossSprite = {
+        .pos = {0,0},
+        .sprite = {795,3,100,100},
+        .scale = 1,
+        .scaledRect = RectZero
+    };
+    defaultBombFrame.scale = 1.5f;
+    BulletPool bossBulletPool = instantiate_bullet_pool(200,1,1,test_pos,atlas,defaultBulletFrame,test_pos,bulletSounds,2);
+    BombPool bossBombPool = instantiate_bomb_pool(30,3,999,test_pos,atlas,defaultBombFrame,defaultBulletDirection, bombSound);
+    Info bossInfo = {
+        .shotTimer = {
+            .timerDuration = 1.0f,
+            .timerCheck = 1.0f
+        },
+        .bombPool = bossBombPool,
+        .bulletPool = bossBulletPool,
+        .position = VectorZero,
+        .atlas = atlas,
+        .spriteInfo = bossSprite,
+        .maxSprites = 0,
+        .damage = 1,
+        .health = 50,
+        .maxHealth = 50,
+        .bulletDirection = {0,3},
+        .shotSpeed = 60.0f,
+        .speed = 0.5f
+    };
+    Timer changeDirectionTimer = {
+        .timerCheck = 2.5f,
+        .timerDuration = 0.0f,
+        .timerElapsed = 0.0f
+    };
+    
+
+    Attacks attacks[4] = {
+    { .type = FAN,     .num_bullets = 3, .duration = 4.0f, .shotSpeed = { .timerDuration = 0.9f  } },
+    { .type = ZIGZAG,                    .duration = 5.0f, .shotSpeed = { .timerDuration = 0.12f } },
+    { .type = CLOSING,                   .duration = 5.0f, .shotSpeed = { .timerDuration = 0.1f  } },
+    { .type = AIMED, .duration = 4.0f, .shotSpeed = { .timerDuration = 0.1f } }
+    };
+    Timer AttackTimer = { .timerDuration = 2.0f, .timerCheck = 2.0f };
+    PerkPool bossPerks = initialize_perk_pool(availablePerks,3,10,1.01f,atlas);
+    Boss boss = initialize_boss(100,4,bossInfo,bossDeathSFX,bossPerks,attacks,AttackTimer,changeDirectionTimer);
+
+    #pragma endregion
+
+    game->Player = player;
+    game->enemyPool = enemyPool;
     game->map = map;
     game->userInterface = userInterface;
     game->perks = perks;
+    game->boss = boss;
     game->atlas = atlas;
+}
+
+void free_game(Game* game)
+{
+    if (game == NULL) return;
+
+    // suoni (gli handle sono condivisi: si scaricano una volta sola)
+    for (int i = 0; i < game->Player.playerStats.bulletPool.maxBulletSounds; i++)
+        UnloadSound(game->Player.playerStats.bulletPool.bulletSounds[i]);
+    UnloadSound(game->Player.PlaneSound);
+    UnloadSound(game->Player.supportPlaneSound);
+    UnloadSound(game->Player.playerStats.bombPool.bombSound);
+    UnloadSound(planeExplosionSFX);
+    planeExplosionSFX = (Sound){0};
+    game->Player.PlaneSound = (Sound){0};
+    game->Player.supportPlaneSound = (Sound){0};
+    game->Player.playerStats.bombPool.bombSound = (Sound){0};
+
+    free_bullet_pool(&game->Player.playerStats.bulletPool);
+    free_bomb_pool(&game->Player.playerStats.bombPool);
+
+    free_enemy_pool(&game->enemyPool);
+    free_boss(&game->boss);
+    free_map(&game->map);
+    free_UI(&game->userInterface);
+
+    free_explosions(explosionSprites);
+    explosionSprites = NULL;
+}
+
+void close_game(button_UI* button)
+{
+    (void)button;
+    quitRequested = 1;
 }

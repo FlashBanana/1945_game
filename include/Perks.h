@@ -1,7 +1,7 @@
 #ifndef PERKS_H
 #define PERKS_H
 
-#include "constants.h"
+#include "globals.h"
 #include <stdlib.h>
 #include "engine/spriteRenderer.h"
 #include "engine/VFX.h"
@@ -30,16 +30,18 @@ typedef struct
     Texture2D atlas;
     perk* availablePerks;
     perk* perksOnScreen;
-}perkPool;
+}PerkPool;
 
-perkPool initialize_perkPool(perk perkSprites[], int maxPerks, int maxPerksOnScreen, double spawnChance, Texture2D atlas);
+PerkPool initialize_perk_pool(perk perkSprites[], int maxPerks, int maxPerksOnScreen, double spawnChance, Texture2D atlas);
 
-void draw_perk(perkPool perkToDraw);
+void draw_perk(PerkPool perkToDraw);
 
-void update_perk(perkPool* perkToUpdate);
+void update_perk(PerkPool* perkToUpdate);
 
-void playPerkAnimation(perk* perkToAnimate);
+void play_perk_animation(perk* perkToAnimate);
 
-void spawnPerk(perkPool* perksPool, Vector2 perkSpawnPos);
+void spawn_perk(PerkPool* perksPool, Vector2 perkSpawnPos);
+
+void free_perks(PerkPool* perkPool);
 
 #endif

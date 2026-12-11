@@ -1,7 +1,7 @@
 #ifndef BUTTONS_H
 #define BUTTONS_H
 
-#include "constants.h"
+#include "globals.h"
 #include <stdlib.h>
 #include "engine/spriteRenderer.h"
 
@@ -16,17 +16,15 @@ struct button_UI
  void (*buttonSelect)(button_UI* button);
 };
 
-void checkButton(sprite* arrow, button_UI* button);
+void check_button(sprite* arrow, button_UI* button);
 
-Rectangle GetButtonBounds(button_UI* button);
+Rectangle get_button_bounds(button_UI* button);
 
-void goToCharSelection(button_UI* button);
+void go_to_char_selection(button_UI* button);
 
-void resumeGame(button_UI* button);
+void resume_game(button_UI* button);
 
-void quitGame(button_UI* button);
-
-void selectCharacter(button_UI* button);
+void select_character(button_UI* button);
 
 
 #endif

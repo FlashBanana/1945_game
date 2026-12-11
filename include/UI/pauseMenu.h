@@ -2,7 +2,7 @@
 #define PAUSEMENU_H
 
 #include "UI/buttons.h"
-#include "constants.h"
+#include "globals.h"
 #include "engine/spriteRenderer.h"
 
 typedef struct

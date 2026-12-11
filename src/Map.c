@@ -1,63 +1,63 @@
 #include "Map.h"
-MapPool initialize_map(int width, int height, Texture2D sprite, Rectangle sprites_positions[],int island_sprites_count, Vector2 position)
+MapPool initialize_map(int width, int height, Texture2D sprite, Rectangle sprites_positions[],int islandSpritesCount, Vector2 position)
 {
     int water_tileW = (int)sprites_positions[0].width;
     int water_tileH = (int)sprites_positions[0].height;
     MapPool map = {
-        .bg_width = (water_tileW > 0) ? (width / water_tileW) + 1 : 0,
-        .bg_height = (water_tileH > 0) ? (height / water_tileH) + 3 : 0,
-        .island_map_width = (sprites_positions[1].width > 0) ? (width / sprites_positions[1].width) + 1 : 0,
-        .island_map_height = (sprites_positions[1].height > 0) ? (height / sprites_positions[1].height) + 2 : 0,
-        .tile = (MapTile*)malloc(map.bg_width * map.bg_height * sizeof(MapTile)),
-        .islandTile = (MapTile*)malloc(map.island_map_width * map.island_map_height * sizeof(MapTile)),
-        .island_sprites = (island_sprites_count > 0)
-            ? (Rectangle*)malloc(island_sprites_count * sizeof(Rectangle))
+        .bgWidth = (water_tileW > 0) ? (width / water_tileW) + 1 : 0,
+        .bgHeight = (water_tileH > 0) ? (height / water_tileH) + 3 : 0,
+        .islandMapWidth = (sprites_positions[1].width > 0) ? (width / sprites_positions[1].width) + 1 : 0,
+        .islandMapHeight = (sprites_positions[1].height > 0) ? (height / sprites_positions[1].height) + 2 : 0,
+        .tile = (MapTile*)malloc(map.bgWidth * map.bgHeight * sizeof(MapTile)),
+        .islandTile = (MapTile*)malloc(map.islandMapWidth * map.islandMapHeight * sizeof(MapTile)),
+        .islandSprites = (islandSpritesCount > 0)
+            ? (Rectangle*)malloc(islandSpritesCount * sizeof(Rectangle))
             : NULL ,
-        .island_counts = island_sprites_count
+        .islandCounts = islandSpritesCount
     };
     if (map.tile == NULL) {
-    map.bg_width = 0;
-    map.bg_height = 0;
+    map.bgWidth = 0;
+    map.bgHeight = 0;
     return map;
     }
     // DEACTIVATING ALL MAP WATER TILES
-    for(int i = 0; i < map.bg_width; i++)
+    for(int i = 0; i < map.bgWidth; i++)
     {
-        for(int j = 0; j < map.bg_height; j++)
+        for(int j = 0; j < map.bgHeight; j++)
         {
-            map.tile[j * map.bg_width + i].sprite = sprite;
-            map.tile[j * map.bg_width + i].sprite_size = sprites_positions[0];
+            map.tile[j * map.bgWidth + i].sprite = sprite;
+            map.tile[j * map.bgWidth + i].spriteSize = sprites_positions[0];
              Vector2 pos = {
                 position.x + sprites_positions[0].width * i,
                 position.y + sprites_positions[0].height * j
              };
-            map.tile[j * map.bg_width + i].position = pos;
-            map.tile[j * map.bg_width + i].active = 1;
+            map.tile[j * map.bgWidth + i].position = pos;
+            map.tile[j * map.bgWidth + i].active = 1;
         }
     }
-    for (int k = 0; k < map.island_counts; k++)
+    for (int k = 0; k < map.islandCounts; k++)
     {
-        map.island_sprites[k] = sprites_positions[k + 1];
+        map.islandSprites[k] = sprites_positions[k + 1];
     }
     if(map.islandTile == NULL)
     {
-        map.island_map_width = 0;
-        map.island_map_height = 0;
+        map.islandMapWidth = 0;
+        map.islandMapHeight = 0;
         return map;
     }
-    for(int i = 0; i < map.island_map_width; i++)
+    for(int i = 0; i < map.islandMapWidth; i++)
     {
-        for(int j = 0; j < map.island_map_height; j++)
+        for(int j = 0; j < map.islandMapHeight; j++)
         {
-            map.islandTile[j * map.island_map_width + i].sprite = sprite;
+            map.islandTile[j * map.islandMapWidth + i].sprite = sprite;
 
-            map.islandTile[j * map.island_map_width + i].sprite_size = map.island_sprites[rand() % island_sprites_count];
+            map.islandTile[j * map.islandMapWidth + i].spriteSize = map.islandSprites[rand() % islandSpritesCount];
             Vector2 pos = {
                 position.x + sprites_positions[1].width * i,
                 position.y + sprites_positions[1].height * j
              };
-            map.islandTile[j * map.island_map_width + i].position = pos;
-            map.islandTile[j * map.island_map_width + i].active = rand() % 75 == 74 ? 1 : 0;
+            map.islandTile[j * map.islandMapWidth + i].position = pos;
+            map.islandTile[j * map.islandMapWidth + i].active = rand() % 75 == 74 ? 1 : 0;
         }
     }
     return map;
@@ -66,13 +66,13 @@ MapPool initialize_map(int width, int height, Texture2D sprite, Rectangle sprite
 void draw_map(MapPool* map)
 {
     // --- DRAWING WATER TILES --- //
-    for(int i = 0; i < map->bg_width; i++)
+    for(int i = 0; i < map->bgWidth; i++)
     {
-        for(int j = 0; j < map->bg_height; j++)
+        for(int j = 0; j < map->bgHeight; j++)
         {
-            if(map->tile[j * map->bg_width + i].active == 1)
+            if(map->tile[j * map->bgWidth + i].active == 1)
             {
-                DrawTextureRec(map->tile[j * map->bg_width + i].sprite,map->tile[j * map->bg_width + i].sprite_size,map->tile[j * map->bg_width + i].position,WHITE);
+                DrawTextureRec(map->tile[j * map->bgWidth + i].sprite,map->tile[j * map->bgWidth + i].spriteSize,map->tile[j * map->bgWidth + i].position,WHITE);
             }
         }
     }
@@ -80,13 +80,13 @@ void draw_map(MapPool* map)
 
     // --- DRAWING ISLAND TILES --- //
 
-    for(int i = 0; i < map->island_map_width; i++)
+    for(int i = 0; i < map->islandMapWidth; i++)
     {
-        for(int j = 0; j < map->island_map_height; j++)
+        for(int j = 0; j < map->islandMapHeight; j++)
         {
-            if(map->islandTile[j * map->island_map_width + i].active == 1)
+            if(map->islandTile[j * map->islandMapWidth + i].active == 1)
             {
-                DrawTextureRec(map->islandTile[j * map->island_map_width + i].sprite, map->islandTile[j * map->island_map_width + i].sprite_size,map->islandTile[j * map->island_map_width + i].position, WHITE);
+                DrawTextureRec(map->islandTile[j * map->islandMapWidth + i].sprite, map->islandTile[j * map->islandMapWidth + i].spriteSize,map->islandTile[j * map->islandMapWidth + i].position, WHITE);
             }
         }
     }
@@ -96,17 +96,17 @@ void draw_map(MapPool* map)
 void update_map(MapPool* map)
 {
     // --- HANDLING WATER TILES --- //
-    for(int i = 0; i < map->bg_width; i++)
+    for(int i = 0; i < map->bgWidth; i++)
     {
-        for(int j = 0; j < map->bg_height; j++)
+        for(int j = 0; j < map->bgHeight; j++)
         {
-            if(map->tile[j * map->bg_width + i].active == 1)
+            if(map->tile[j * map->bgWidth + i].active == 1)
             {
-                map->tile[j * map->bg_width + i].position.y += 1;
+                map->tile[j * map->bgWidth + i].position.y += 1;
                 //IF TILE NOT IN SCREEN BRING IT UP
-                if(map->tile[j * map->bg_width + i].position.y >= GetScreenHeight())
+                if(map->tile[j * map->bgWidth + i].position.y >= GetScreenHeight())
                 {
-                    map->tile[j * map->bg_width + i].position.y = -((map->tile[j * map->bg_width + i].sprite_size.height - 1));
+                    map->tile[j * map->bgWidth + i].position.y = -((map->tile[j * map->bgWidth + i].spriteSize.height - 1));
                 }
             }
         }
@@ -114,21 +114,30 @@ void update_map(MapPool* map)
     // --- HANDLING WATER TILES --- //
 
     // --- HANDLING ISLAND TILES --- //
-    for(int i = 0; i < map->island_map_width; i++)
+    for(int i = 0; i < map->islandMapWidth; i++)
     {
-        for(int j = 0; j < map->island_map_height; j++)
+        for(int j = 0; j < map->islandMapHeight; j++)
         {
-            map->islandTile[j * map->island_map_width + i].position.y += 1;
+            map->islandTile[j * map->islandMapWidth + i].position.y += 1;
                 //IF TILE NOT IN SCREEN BRING IT UP
-            if(map->islandTile[j * map->island_map_width + i].position.y >= GetScreenHeight() + 64)
+            if(map->islandTile[j * map->islandMapWidth + i].position.y >= GetScreenHeight() + 64)
             {
-                map->islandTile[j * map->island_map_width + i].position.y = -((map->islandTile[j * map->island_map_width + i].sprite_size.height - 1));
+                map->islandTile[j * map->islandMapWidth + i].position.y = -((map->islandTile[j * map->islandMapWidth + i].spriteSize.height - 1));
                     
-                int rand_idx = (map->island_counts > 0) ? (rand() % map->island_counts) : 0;
-                map->islandTile[j * map->island_map_width + i].sprite_size = map->island_sprites[rand_idx];
-                map->islandTile[j * map->island_map_width + i].active = rand() % 75 == 74 ? 1 : 0;
+                int rand_idx = (map->islandCounts > 0) ? (rand() % map->islandCounts) : 0;
+                map->islandTile[j * map->islandMapWidth + i].spriteSize = map->islandSprites[rand_idx];
+                map->islandTile[j * map->islandMapWidth + i].active = rand() % 75 == 74 ? 1 : 0;
             }
         }
     }
     // --- HANDLING ISLAND TILES --- //
+}
+
+void free_map(MapPool* map)
+{
+    if (map == NULL) return;
+    free(map->islandSprites);
+    free(map->islandTile);
+    free(map->tile);
+    *map = (MapPool){0};
 }

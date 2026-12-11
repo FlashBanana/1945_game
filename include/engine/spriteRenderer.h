@@ -2,7 +2,7 @@
 #define SPRITERENDERER_H
 
 #include "raylib.h"
-#include "constants.h"
+#include "globals.h"
 #include <stdlib.h>
 
 typedef struct
@@ -13,13 +13,15 @@ typedef struct
     float scale;
 }sprite;
 
-static int IsTextureAvailable(Rectangle textureRect)
+static int is_texture_available(Rectangle textureRect)
 {
     return textureRect.x == 0.0f && textureRect.y == 0.0f && textureRect.width == 0.0f && textureRect.height == 0.0f;
 }
 
-Rectangle getScaledRect(Rectangle sprite_size, float scale);
+Rectangle get_scaled_rect(Rectangle sprite_size, float scale);
 
-void updateScaledSpritePos(sprite* spriteToUpdate,Vector2 pos);
+void update_scaled_sprite_pos(sprite* spriteToUpdate,Vector2 pos);
+
+Vector2 get_sprite_center(sprite Sprite);
 
 #endif

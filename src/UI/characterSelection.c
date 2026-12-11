@@ -4,7 +4,7 @@ characterSelectionMenu initialize_character_menu(Texture2D atlas, Rectangle char
 {
     characterSelectionMenu characterSelectionMenu = {
         .characterMenuSize = characterMenuSize,
-        .characterMenuButtons = (button_UI*)malloc(sizeof(maxButtons) * sizeof(button_UI)),
+        .characterMenuButtons = (button_UI*)malloc(maxButtons * sizeof(button_UI)),
         .characterMenuTex = characterMenuTex,
         .maxButtons = maxButtons,
         .atlas = atlas
@@ -12,8 +12,8 @@ characterSelectionMenu initialize_character_menu(Texture2D atlas, Rectangle char
 
     for(int i = 0; i < maxButtons; i++)
     {
-        buttons[i].button.scaledRect = getScaledRect(buttons[i].button.sprite,0);
-        updateScaledSpritePos(&buttons[i].button,buttons[i].button.pos);
+        buttons[i].button.scaledRect = get_scaled_rect(buttons[i].button.sprite,0);
+        update_scaled_sprite_pos(&buttons[i].button,buttons[i].button.pos);
         characterSelectionMenu.characterMenuButtons[i] = buttons[i];
     }
     return characterSelectionMenu;
@@ -21,6 +21,7 @@ characterSelectionMenu initialize_character_menu(Texture2D atlas, Rectangle char
 
 void draw_character_selection(characterSelectionMenu Menu)
 {
+    DrawText(">> SELECT YOUR CHARACTER <<", 110,10, 36, YELLOW);
     // DRAWING BUTTONS
     for(int i = 0; i < Menu.maxButtons; i++)
     {
@@ -51,6 +52,6 @@ void update_character_selection(characterSelectionMenu* Menu, sprite* arrowSprit
 {
     for(int i = 0; i < Menu->maxButtons; i++)
         {
-            checkButton(arrowSprite,&Menu->characterMenuButtons[i]);
+            check_button(arrowSprite,&Menu->characterMenuButtons[i]);
         }
 }
