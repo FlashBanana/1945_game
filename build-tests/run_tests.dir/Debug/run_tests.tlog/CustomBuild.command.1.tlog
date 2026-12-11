@@ -1,0 +1,10 @@
+^C:\GITHUB\1945\1945_GAME\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/GitHub/1945/1945_game -BC:/GitHub/1945/1945_game/build-tests --check-stamp-file C:/GitHub/1945/1945_game/build-tests/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

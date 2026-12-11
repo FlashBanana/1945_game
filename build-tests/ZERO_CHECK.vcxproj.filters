@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\GitHub\1945\1945_game\build-tests\CMakeFiles\ce18c29d21398144ac4af95cc4659632\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{43009B90-75BD-3285-8DDC-7D6DEBBFF019}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
