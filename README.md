@@ -49,6 +49,7 @@ Pilot your fighter through enemy airspace, shoot down waves of aircraft, dodge i
 ├── tests/            # Unit tests (Clove-Unit)
 ├── resources/        # Textures and audio
 ├── lib/              # raylib library and DLL
+├── bin/              # Contains both the executable and resources 
 └── CMakeLists.txt
 ```
 
